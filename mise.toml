@@ -1,0 +1,54 @@
+[env]
+_.file = ".env"
+
+# Development
+[tasks.dev]
+description = "Run the server; open the pages from `mise run web`"
+run = "go run ./cmd/splits"
+
+[tasks.web]
+description = "Run the Nuxt pages with live reload"
+dir = "web"
+run = "pnpm dev"
+
+[tasks.sample]
+description = "Save raw COROS replies to .local/coros-sample"
+run = "go run ./cmd/splits sample"
+
+# Build
+[tasks."build:web"]
+description = "Build the pages into the Go program"
+run = [
+  "pnpm --dir web install --frozen-lockfile",
+  "pnpm --dir web generate",
+  "find internal/webapi/dist -mindepth 1 ! -name .gitkeep -delete",
+  "cp -r web/.output/public/. internal/webapi/dist/",
+]
+
+[tasks.build]
+description = "Build one program with the pages inside"
+depends = ["build:web"]
+run = "go build -o bin/splits ./cmd/splits"
+
+[tasks.start]
+description = "Run the built program"
+run = "./bin/splits"
+
+# Checks
+[tasks.test]
+description = "Run all Go tests"
+run = "go test -race ./..."
+
+[tasks.sqlc]
+description = "Generate Go code from the SQL in internal/store"
+tools = { sqlc = "1.31.1" }
+run = "sqlc generate"
+
+[tasks.fmt]
+description = "Format Go code"
+tools = { "go:golang.org/x/tools/cmd/goimports" = "0.53.0", "go:mvdan.cc/gofumpt" = "0.12.0" }
+run = ["goimports -w cmd internal", "gofumpt -w cmd internal"]
+
+[tasks.check]
+description = "Check Go and web code"
+run = ["go vet ./...", "pnpm --dir web lint", "pnpm --dir web typecheck"]

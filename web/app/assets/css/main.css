@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme static {
+  --font-sans: 'Barlow', sans-serif;
+  --font-display: 'Barlow Semi Condensed', sans-serif;
+
+  /* The orange-red of a running track. 500 is dark enough for white text. */
+  --color-track-50: #fdf4f1;
+  --color-track-100: #fbe4dc;
+  --color-track-200: #f7c8b8;
+  --color-track-300: #f0a08a;
+  --color-track-400: #e5633a;
+  --color-track-500: #d2451e;
+  --color-track-600: #b23815;
+  --color-track-700: #902d12;
+  --color-track-800: #742715;
+  --color-track-900: #5f2415;
+  --color-track-950: #340f07;
+}
+
+/* Screens with room to spare, like a full window on a laptop. */
+@custom-variant tall (@media (min-height: 50rem));
+/* Small phones. */
+@custom-variant short (@media (max-height: 42rem) and (max-width: 48rem));
+
+/* One colour per kind of activity, the same on every page. */
+:root {
+  --run: #d2451e;
+  --strength: #2a6fc9;
+  --other: var(--ui-color-neutral-400);
+
+  --lane: var(--ui-bg-elevated);
+  --hill: var(--ui-bg-accented);
+  --water: #58b4d8;
+  --ui-container: 90rem;
+}
+
+.dark {
+  --run: #e5633a;
+  --strength: #4f8fe0;
+  --other: var(--ui-color-neutral-500);
+  --water: #3b93b8;
+}
+
+@theme inline {
+  --color-run: var(--run);
+  --color-strength: var(--strength);
+  --color-other: var(--other);
+}
+
+/* All text uses five sizes: 48, 24, 18, 14 and 12 pixels. */
+@utility figure-hero {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility figure-large {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text-highlighted);
+}
+
+@utility figure {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text-highlighted);
+}
+
+/* Keeps text clear of the scrollbar, also where the bar lies on top of the page. */
+@utility scroll-panel {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding-right: 1rem;
+}
+
+/* A bar grows from its start when it appears. */
+@utility grow-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: grow-in 600ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+    transform-origin: left;
+  }
+}
+
+@keyframes grow-in {
+  from { transform: scaleX(0); }
+}
+
+/* Between the list and an activity, the athlete and the name travel to their new place. */
+@utility opened-name {
+  view-transition-name: opened-name;
+}
+
+@utility opened-figure {
+  view-transition-name: opened-figure;
+}
+
+@utility stays-put {
+  view-transition-name: stays-put;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+
+::view-transition-group(opened-figure),
+::view-transition-group(opened-name) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.3, 1, 0.4, 1);
+}
+
+::view-transition-old(stays-put) {
+  display: none;
+}
+
+::view-transition-new(stays-put) {
+  animation: none;
+}
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-border-accented) transparent;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    color: var(--ui-text-highlighted);
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+
+  h2 {
+    font-size: 1.125rem;
+    line-height: 1.35;
+    font-weight: 600;
+  }
+
+  table,
+  dl {
+    font-variant-numeric: tabular-nums;
+  }
+}

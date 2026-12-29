@@ -1,0 +1,8 @@
+.env
+.local/
+bin/
+internal/webapi/dist/*
+!internal/webapi/dist/.gitkeep
+
+# My own notes and the first brief
+TASK.md
