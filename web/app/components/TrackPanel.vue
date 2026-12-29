@@ -8,8 +8,7 @@ const props = defineProps<{
 
 const track = defineModel<Track | null>({ required: true })
 
-const loading = ref(false)
-const problem = ref('')
+const { loading, problem, readTrack } = useTrackFile(track, () => props.activity.id)
 const figure = ref<TrackFigure>('pace')
 
 const points = computed(() => track.value === null ? [] : track.value.points)
@@ -32,7 +31,7 @@ const colouredPart = computed(() => {
 const scene = computed(() => sceneOf(props.activity, props.metrics))
 const hasMap = computed(() => scene.value === '' && points.value.some(candidate => candidate.lat !== null))
 
-const hasRoute = computed(() => scene.value === '' && props.activity.distance_m !== null)
+const hasRoute = computed(() => canHaveRoute(props.activity, props.metrics))
 const action = computed(() => {
   if (hasRoute.value) {
     return 'Show the map'
@@ -53,18 +52,6 @@ const stripsSize = computed(() => {
   }
   return scene.value === 'tower' ? 'h-80 lg:h-auto lg:flex-1' : 'h-80 lg:h-auto lg:max-h-140 lg:flex-1'
 })
-
-async function readTrack() {
-  loading.value = true
-  problem.value = ''
-  try {
-    track.value = await callApi<Track>('POST', `/api/v1/activities/${props.activity.id}/track`)
-  } catch (error) {
-    problem.value = errorMessage(error)
-  } finally {
-    loading.value = false
-  }
-}
 </script>
 
 <template>

@@ -108,3 +108,8 @@ export function sceneOf(activity: Activity, metrics: Metric[]): Scene {
   }
   return ''
 }
+
+// Without its own drawing and with a distance, it was outside.
+export function canHaveRoute(activity: Activity, metrics: Metric[]): boolean {
+  return sceneOf(activity, metrics) === '' && activity.distance_m !== null
+}

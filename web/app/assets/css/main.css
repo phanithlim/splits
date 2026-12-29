@@ -83,6 +83,11 @@
   padding-right: 1rem;
 }
 
+/* The usual sign for an empty background. Dark, so white words can be read. */
+@utility see-through {
+  background: repeating-conic-gradient(#5b686b 0% 25%, #667477 0% 50%) 0 0 / 16px 16px;
+}
+
 /* A bar grows from its start when it appears. */
 @utility grow-in {
   @media (prefers-reduced-motion: no-preference) {

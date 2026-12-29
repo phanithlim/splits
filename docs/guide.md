@@ -41,10 +41,15 @@ Good places to start a change:
 | Colours and type | `web/app/assets/css/main.css` |
 | Which muscles an exercise uses | `internal/service/muscles.go` |
 | A drawing or chart | `web/app/components`, one file for each |
+| The share picture | `web/app/utils/shareDrawing.ts` |
 | What the public address shows | `internal/service/stats.go` |
 | How COROS text is read | `internal/coros/parse.go` |
 
 Run `mise run check` and `mise run test` before you share a change. The tests use a made-up COROS server, so they need no account.
+
+## Share an activity
+
+Open an activity and press **Share**. Choose a style and a size, add a photo, and type any place name you like. The picture is made in the browser and nothing is uploaded. The whole route is drawn, also where you start and finish. Turn off **Show my route** to leave it out.
 
 ## Tests
 
@@ -120,7 +125,7 @@ Heart rate, places, routes, single activities, age and sex are never in it. Befo
 
 The Year page of the portfolio shows these figures. Set `NUXT_PUBLIC_MYHUB_URL` there to the address of this server.
 
-Browsers let only the site in `PORTFOLIO_ORIGIN` read it, but anyone can open the address directly.
+Browsers let only the site in `PORTFOLIO_ORIGIN` read it. Write that address exactly as the browser shows it: `https://www.example.com` and `https://example.com` are two different sites. Still, anyone can open the address directly.
 
 ## When COROS changes its text
 

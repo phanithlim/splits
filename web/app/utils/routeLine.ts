@@ -5,11 +5,16 @@ export interface RoutePlace {
   progress: number
 }
 
+export interface Spot {
+  x: number
+  y: number
+}
+
 const MOST_MARKS = 9
 const MARK_STEPS = [1, 2, 5, 10, 20, 50, 100]
 
 // The map measures a line on its flat picture of the world, so this does the same.
-function onFlatMap(lng: number, lat: number): { x: number, y: number } {
+function onFlatMap(lng: number, lat: number): Spot {
   return { x: lng / 360, y: -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI) }
 }
 
@@ -84,4 +89,15 @@ export function kmMarks(points: TrackPoint[], places: RoutePlace[]): { km: numbe
     }
   }
   return marks
+}
+
+// Only the shape of the route, for a picture without a map.
+export function routeSpots(points: TrackPoint[]): Spot[] {
+  const spots: Spot[] = []
+  for (const point of points) {
+    if (point.lat !== null && point.lng !== null) {
+      spots.push(onFlatMap(point.lng, point.lat))
+    }
+  }
+  return spots
 }

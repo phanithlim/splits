@@ -56,16 +56,23 @@ onMounted(async () => {
 
 <template>
   <div class="flex flex-col lg:h-full">
-    <UButton
-      :to="listAddress"
-      size="sm"
-      color="neutral"
-      variant="link"
-      icon="i-lucide-arrow-left"
-      class="mb-3 shrink-0 self-start px-0"
-    >
-      All activities
-    </UButton>
+    <div class="mb-3 flex shrink-0 items-center justify-between gap-4">
+      <UButton
+        :to="listAddress"
+        size="sm"
+        color="neutral"
+        variant="link"
+        icon="i-lucide-arrow-left"
+        class="px-0"
+      >
+        All activities
+      </UButton>
+      <SharePicture
+        v-if="view !== undefined"
+        v-model="view.track"
+        :view="view"
+      />
+    </div>
 
     <UAlert
       v-if="problem !== ''"
