@@ -1,0 +1,2 @@
+# gcloud does not read the .gitignore in web/, so it shares one list with Docker.
+#!include:.dockerignore

@@ -1,0 +1,12 @@
+.git
+.env
+.local
+bin
+docs
+TASK.md
+internal/webapi/dist/*
+web/node_modules
+web/.nuxt
+web/.output
+web/.data
+web/dist
