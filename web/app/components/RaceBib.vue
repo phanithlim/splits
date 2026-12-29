@@ -6,7 +6,7 @@ defineProps<{
 
 <template>
   <!-- A paper bib stays light in dark mode. -->
-  <div class="relative overflow-hidden rounded-sm bg-[#fbfaf5] pb-1.5 text-center text-[#1d1f21] ring-1 ring-black/15">
+  <div class="relative overflow-hidden rounded-sm bg-[#fbfaf5] pb-1.5 text-center text-[#1d1f21]">
     <p class="truncate bg-[#d2451e] px-3 text-xs leading-5 font-semibold text-white">
       {{ best.name === 'Half marathon' ? 'Half' : best.name }}
     </p>

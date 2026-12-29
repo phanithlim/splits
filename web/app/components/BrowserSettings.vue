@@ -1,8 +1,8 @@
 <script setup lang="ts">
 const COLOURS = [
-  { name: 'Light', value: 'light', icon: 'i-lucide-sun' },
-  { name: 'Dark', value: 'dark', icon: 'i-lucide-moon' },
-  { name: 'Like my system', value: 'system', icon: 'i-lucide-monitor' }
+  { name: 'Light', value: 'light' },
+  { name: 'Dark', value: 'dark' },
+  { name: 'Device', value: 'system' }
 ]
 
 const { connection } = useConnection()
@@ -26,28 +26,30 @@ async function signOut() {
 </script>
 
 <template>
-  <div class="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-    <section>
-      <h2>Colours</h2>
+  <div>
+    <SettingsRow
+      icon="i-lucide-palette"
+      title="Colours"
+    >
+      <template #about>
+        <p>Only in this browser.</p>
+      </template>
       <div
         role="group"
         aria-label="Colours"
-        class="mt-3 grid grid-cols-3 gap-3 lg:gap-6"
+        class="grid grid-cols-3 gap-3"
       >
-        <button
+        <PictureChoice
           v-for="colour in COLOURS"
           :key="colour.value"
-          type="button"
-          class="group cursor-pointer rounded-lg text-left text-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
-          :class="colorMode.preference === colour.value ? 'font-semibold text-highlighted' : 'text-muted hover:text-default'"
-          :aria-pressed="colorMode.preference === colour.value"
-          @click="colorMode.preference = colour.value"
+          :name="colour.name"
+          :is-chosen="colorMode.preference === colour.value"
+          @choose="colorMode.preference = colour.value"
         >
           <!-- A small Splits in these colours. -->
           <svg
             viewBox="0 0 120 76"
-            class="w-full rounded-lg ring-1"
-            :class="colorMode.preference === colour.value ? 'ring-2 ring-primary' : 'ring-accented'"
+            class="w-full rounded-md"
             aria-hidden="true"
           >
             <rect
@@ -78,31 +80,26 @@ async function signOut() {
               stroke-width="9"
             />
           </svg>
-          <span class="mt-2 flex items-center gap-1.5">
-            <UIcon
-              :name="colour.icon"
-              class="size-4 shrink-0"
-            />
-            {{ colour.name }}
-          </span>
-        </button>
+        </PictureChoice>
       </div>
-    </section>
+    </SettingsRow>
 
-    <section>
-      <h2>Signed in</h2>
-      <p class="mb-3 text-sm text-muted">
-        This browser stays signed in for 30 days.
-      </p>
+    <SettingsRow
+      icon="i-lucide-key-round"
+      title="Signed in"
+    >
+      <template #about>
+        <p>This browser stays signed in for 30 days.</p>
+      </template>
       <UButton
         color="neutral"
-        variant="outline"
+        variant="soft"
         icon="i-lucide-log-out"
         :loading="signingOut"
         @click="signOut"
       >
         Sign out
       </UButton>
-    </section>
+    </SettingsRow>
   </div>
 </template>

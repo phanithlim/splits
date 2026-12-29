@@ -194,6 +194,9 @@ importers:
       maplibre-gl:
         specifier: ^6.23.1
         version: 6.23.1
+      mediabunny:
+        specifier: 1.66.8
+        version: 1.66.8
       nuxt:
         specifier: ^4.7.1
         version: 4.7.1(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.21(supports-color@10.2.2)))(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.21(supports-color@10.2.2)))(@oxc-project/types@0.164.0)(@vue/compiler-sfc@3.5.48)(acorn@8.19.2)(bare-buffer@3.7.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.2)(lightningcss@1.33.0)(mlly@1.8.2)(optionator@0.9.4)(rolldown@1.6.0)(rollup-plugin-visualizer@7.3.0(rolldown@1.6.0)(rollup@4.71.1))(rollup@4.71.1)(srvx@1.0.11)(supports-color@10.2.2)(terser@5.51.4)(typescript@6.0.3)(vite@8.4.6(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.5(typescript@6.0.3))(yaml@2.9.1)
@@ -1852,6 +1855,12 @@ packages:
       prosemirror-view: ^1.9.10
       y-protocols: ^1.0.1
       yjs: ^13.6.13
+
+  '@types/dom-mediacapture-transform@0.1.12':
+    resolution: {integrity: sha512-d7/QsLRwF864A5mgIM/YrfiglHoYn7zgCcAoJgW404r+2DwnNr7EBbLnCWpmOMgH8y0te73L1AV6H1bmauaWFw==}
+
+  '@types/dom-webcodecs@0.1.13':
+    resolution: {integrity: sha512-O5hkiFIcjjszPIYyUSyvScyvrBoV3NOEEZx/pMlsu44TKzWNkLVBBxnxJz42in5n3QIolYOcBYFCPZZ0h8SkwQ==}
 
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
@@ -3593,6 +3602,9 @@ packages:
 
   mdn-data@2.38.1:
     resolution: {integrity: sha512-Szm3orFLXzfE0+i+lTqxl37von6JY7Du5PRj7Lw6ScS4NiLVK5565eWJ9JkpImJ26OWkXXgX6r4Q51SZYcLHCw==}
+
+  mediabunny@1.66.8:
+    resolution: {integrity: sha512-/1FZuI/nWLOxvDSNTyTh5dYaVenQvAzfBm3c+jkVCiaPeuR1rSoEKS5plM8l8cJxp2TLD3BhNNtYVp4lHkh4Og==}
 
   merge-stream@2.0.0:
     resolution: {integrity: sha512-abv/qOcuPfk3URPfDzmZU1LKmuw8kT+0nIHvKrKgFrwifol/doWcdA4ZqsWQ8ENrFKkd67Mfpo/LovbIUsbt3w==}
@@ -6957,6 +6969,12 @@ snapshots:
       y-protocols: 1.0.7(yjs@13.6.33)
       yjs: 13.6.33
 
+  '@types/dom-mediacapture-transform@0.1.12':
+    dependencies:
+      '@types/dom-webcodecs': 0.1.13
+
+  '@types/dom-webcodecs@0.1.13': {}
+
   '@types/estree@1.0.11': {}
 
   '@types/geojson@7946.0.16': {}
@@ -8742,6 +8760,11 @@ snapshots:
   mdn-data@2.27.1: {}
 
   mdn-data@2.38.1: {}
+
+  mediabunny@1.66.8:
+    dependencies:
+      '@types/dom-mediacapture-transform': 0.1.12
+      '@types/dom-webcodecs': 0.1.13
 
   merge-stream@2.0.0: {}
 

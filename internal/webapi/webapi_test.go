@@ -33,6 +33,16 @@ type testApp struct {
 
 func newTestApp(t *testing.T, appAddress string) *testApp {
 	t.Helper()
+	return newAppWith(t, appAddress, "")
+}
+
+func newTimerApp(t *testing.T) *testApp {
+	t.Helper()
+	return newAppWith(t, "http://127.0.0.1:8080", testSyncKey)
+}
+
+func newAppWith(t *testing.T, appAddress, syncKey string) *testApp {
+	t.Helper()
 	appURL, err := url.Parse(appAddress)
 	if err != nil {
 		t.Fatal(err)
@@ -57,6 +67,7 @@ func newTestApp(t *testing.T, appAddress string) *testApp {
 		AdminPassword:   testPassword,
 		CorosURL:        fake.URL(),
 		PortfolioOrigin: testPortfolio,
+		SyncKey:         syncKey,
 	}
 	return &testApp{t: t, handler: New(cfg, st, client, svc), service: svc, fake: fake}
 }

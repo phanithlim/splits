@@ -15,10 +15,12 @@ func TestTrainingNeedsLogin(t *testing.T) {
 	checkStatus(t, app.get("/api/v1/overview"), http.StatusUnauthorized)
 	checkStatus(t, app.get("/api/v1/year-review"), http.StatusUnauthorized)
 	checkStatus(t, app.get("/api/v1/activities"), http.StatusUnauthorized)
+	checkStatus(t, app.get("/api/v1/recap"), http.StatusUnauthorized)
 	checkStatus(t, app.get("/api/v1/activities/1"), http.StatusUnauthorized)
 	checkStatus(t, app.get("/api/v1/sync"), http.StatusUnauthorized)
 	checkStatus(t, app.post("/api/v1/sync", ""), http.StatusUnauthorized)
 	checkStatus(t, app.post("/api/v1/activities/1/track", ""), http.StatusUnauthorized)
+	checkStatus(t, app.get("/api/v1/activities/1/rivals"), http.StatusUnauthorized)
 	checkStatus(t, app.get("/api/v1/profile"), http.StatusUnauthorized)
 	checkStatus(t, app.post("/api/v1/profile", `{}`), http.StatusUnauthorized)
 }
@@ -76,6 +78,13 @@ func TestImportAndRead(t *testing.T) {
 		t.Errorf("page = %v", page)
 	}
 	checkStatus(t, app.get("/api/v1/activities?year=x"), http.StatusBadRequest)
+	checkStatus(t, app.get("/api/v1/recap"), http.StatusOK)
+	checkStatus(t, app.get("/api/v1/recap?ids="), http.StatusBadRequest)
+	checkStatus(t, app.get("/api/v1/recap?from=2025-06-01"), http.StatusBadRequest)
+	recap := readBody(t, app.get("/api/v1/recap?ids=1,2"))
+	if len(recap["activities"].([]any)) != 2 {
+		t.Errorf("recap = %v", recap)
+	}
 	checkStatus(t, app.get("/api/v1/activities?month=x"), http.StatusBadRequest)
 	checkStatus(t, app.get("/api/v1/activities?month=12"), http.StatusBadRequest)
 	checkStatus(t, app.get("/api/v1/activities?page=x"), http.StatusBadRequest)
@@ -91,6 +100,8 @@ func TestImportAndRead(t *testing.T) {
 	checkStatus(t, app.post("/api/v1/activities/2/track", ""), http.StatusBadGateway)
 	app.fake.SetFile(t, []corostest.FilePoint{{Metres: 0, Lat: 1, Lng: 2}, {Metres: 3, Lat: 1, Lng: 2}})
 	checkStatus(t, app.post("/api/v1/activities/2/track", ""), http.StatusOK)
+	checkStatus(t, app.get("/api/v1/activities/2/rivals"), http.StatusOK)
+	checkStatus(t, app.get("/api/v1/activities/9/rivals"), http.StatusNotFound)
 	if !strings.Contains(string(body), `"laps":[{`) || strings.Contains(string(body), "Secret Place") {
 		t.Errorf("activity = %s", body)
 	}

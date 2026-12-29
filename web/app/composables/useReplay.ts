@@ -1,7 +1,7 @@
 const REPLAY_MS = 15_000
 
 // The pointed place of an activity, moved by hand or by playing it from start to finish.
-export function useReplay(places: () => number) {
+export function useReplay(places: () => number, length = REPLAY_MS) {
   const pointed = ref<number>()
   const playing = ref(false)
   let frame = 0
@@ -16,9 +16,9 @@ export function useReplay(places: () => number) {
     const last = places() - 1
     // Continues from the pointed place, except from the end.
     const from = pointed.value === undefined || pointed.value === last ? 0 : pointed.value
-    const started = performance.now() - from / last * REPLAY_MS
+    const started = performance.now() - from / last * length
     const move = (now: number) => {
-      const share = Math.max(0, (now - started) / REPLAY_MS)
+      const share = Math.max(0, (now - started) / length)
       if (share >= 1) {
         playing.value = false
         pointed.value = undefined

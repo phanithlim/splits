@@ -50,7 +50,7 @@ const FIGURES: { figure: TrackFigure, name: string, unit: string, read: (point: 
   { figure: 'height', name: 'Height', unit: 'metres', read: point => point.altitude_m }
 ]
 
-function timeAt(points: TrackPoint[], index: number): number {
+export function timeAt(points: TrackPoint[], index: number): number {
   const point = points[index]
   return point === undefined ? 0 : point.time_s
 }

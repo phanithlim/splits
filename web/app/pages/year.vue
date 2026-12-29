@@ -43,7 +43,7 @@ onMounted(loadReview)
       v-if="problem !== ''"
       :title="problem"
       color="error"
-      variant="subtle"
+      variant="soft"
       class="shrink-0"
     />
 
@@ -65,26 +65,36 @@ onMounted(loadReview)
             </template>
           </p>
         </div>
-        <nav
-          v-if="review.years.length > 1"
-          aria-label="Year"
-          class="relative flex gap-1 rounded-lg bg-elevated p-1 text-sm"
-        >
-          <ActiveMark
-            :choice="review.totals.year"
-            class="bg-default shadow-xs"
-          />
-          <NuxtLink
-            v-for="year in review.years"
-            :key="year"
-            :to="{ path: '/year', query: { year } }"
-            class="relative rounded-md px-3 py-1 font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-primary"
-            :class="year === review.totals.year ? 'text-highlighted' : 'text-muted hover:text-default'"
-            :aria-current="year === review.totals.year ? 'page' : undefined"
+        <div class="flex items-center gap-3">
+          <nav
+            v-if="review.years.length > 1"
+            aria-label="Year"
+            class="relative flex gap-1 rounded-lg bg-elevated p-1 text-sm"
           >
-            {{ year }}
-          </NuxtLink>
-        </nav>
+            <ActiveMark
+              :choice="review.totals.year"
+              class="bg-default"
+            />
+            <NuxtLink
+              v-for="year in review.years"
+              :key="year"
+              :to="{ path: '/year', query: { year } }"
+              class="relative rounded-md px-3 py-1 font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-primary"
+              :class="year === review.totals.year ? 'text-highlighted' : 'text-muted hover:text-default'"
+              :aria-current="year === review.totals.year ? 'page' : undefined"
+            >
+              {{ year }}
+            </NuxtLink>
+          </nav>
+          <UButton
+            :to="`/studio/year/${review.totals.year}`"
+            color="neutral"
+            variant="soft"
+            icon="i-lucide-images"
+          >
+            Open in Studio
+          </UButton>
+        </div>
       </header>
 
       <div

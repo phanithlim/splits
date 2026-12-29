@@ -13,9 +13,9 @@ const RADIUS = 88
 const START_DEG = -125
 const SWEEP_DEG = 250
 const GAP_DEG = 3
-// A watch face looks the same in light and dark.
-const COLOURS = ['#e5484d', '#f0793a', '#4cb963', '#3f9fe0', '#b566d1']
 const RATINGS = ['Poor', 'Fair', 'Good', 'Excellent', 'Superior']
+// Each look has its own colours, in the styles below.
+const COLOURS = RATINGS.map((_, index) => `var(--zone-${index + 1})`)
 // How far the first and the last zone reach.
 const OUTER_ZONE = 10
 
@@ -125,13 +125,13 @@ function pointAt(degrees: number): string {
           cx="100"
           cy="100"
           r="100"
-          fill="#4a4e52"
+          class="fill-(--rim)"
         />
         <circle
           cx="100"
           cy="100"
           r="97"
-          fill="#1d1f21"
+          class="fill-(--face)"
         />
         <g
           v-for="(zone, index) in zones"
@@ -166,15 +166,13 @@ function pointAt(degrees: number): string {
           width="5"
           height="20"
           rx="1"
-          fill="#ffffff"
-          stroke="#1d1f21"
           stroke-width="2"
           :transform="`rotate(${markerDegrees} 100 100)`"
-          class="pointer-events-none"
+          class="pointer-events-none fill-(--ui-text-highlighted) stroke-(--face)"
         />
       </svg>
-      <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-sm text-white">
-        <h2 class="font-sans text-sm font-medium text-white">
+      <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center text-sm text-highlighted">
+        <h2 class="font-sans text-sm font-medium">
           VO2 max
         </h2>
         <p class="figure-hero">
@@ -182,18 +180,18 @@ function pointAt(degrees: number): string {
         </p>
         <p
           v-if="rating !== ''"
-          class="figure text-white! @[9rem]:figure-large"
+          class="figure @[9rem]:figure-large"
         >
           {{ rating }}
         </p>
         <NuxtLink
           v-else-if="now !== null && limits === null"
           to="/settings"
-          class="pointer-events-auto max-w-24 rounded-sm font-semibold text-balance underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-white"
+          class="pointer-events-auto max-w-24 rounded-sm font-semibold text-balance underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-primary"
         >
           Add age and sex to rate it
         </NuxtLink>
-        <p class="hidden text-xs text-[#c3c7ca] @[9rem]:block">
+        <p class="hidden text-xs text-muted @[9rem]:block">
           {{ hint }}
         </p>
       </div>
@@ -208,8 +206,25 @@ function pointAt(degrees: number): string {
 }
 
 .dial {
+  --face: var(--ui-bg);
+  --rim: var(--ui-bg-accented);
+  --zone-1: #dc3d43;
+  --zone-2: #e06a1c;
+  --zone-3: #2f9e50;
+  --zone-4: #2a84c8;
+  --zone-5: #9b4cba;
   width: min(100cqw, 100cqh);
   height: min(100cqw, 100cqh);
+}
+
+.dark .dial {
+  --face: #1d1f21;
+  --rim: #4a4e52;
+  --zone-1: #e5484d;
+  --zone-2: #f0793a;
+  --zone-3: #4cb963;
+  --zone-4: #3f9fe0;
+  --zone-5: #b566d1;
 }
 
 .arc {

@@ -39,13 +39,17 @@ func New(cfg config.Config, st *store.Store, client *coros.Client, svc *service.
 
 	mux.HandleFunc("GET /api/v1/overview", s.signedIn(s.getOverview))
 	mux.HandleFunc("GET /api/v1/year-review", s.signedIn(s.getYearReview))
+	mux.HandleFunc("GET /api/v1/recap", s.signedIn(s.getRecap))
 	mux.HandleFunc("GET /api/v1/activities", s.signedIn(s.listActivities))
 	mux.HandleFunc("GET /api/v1/activities/{id}", s.signedIn(s.getActivity))
 	mux.HandleFunc("POST /api/v1/activities/{id}/track", s.signedIn(s.readTrack))
+	mux.HandleFunc("GET /api/v1/activities/{id}/rivals", s.signedIn(s.getRivals))
 	mux.HandleFunc("GET /api/v1/profile", s.signedIn(s.getProfile))
 	mux.HandleFunc("POST /api/v1/profile", s.signedIn(s.saveProfile))
 	mux.HandleFunc("GET /api/v1/sync", s.signedIn(s.getSync))
 	mux.HandleFunc("POST /api/v1/sync", s.signedIn(s.startSync))
+	mux.HandleFunc("POST /api/v1/sync/auto-routes", s.signedIn(s.setAutoRoutes))
+	mux.HandleFunc("POST /api/v1/sync/timer", s.syncByTimer)
 
 	mux.HandleFunc("/api/", s.unknownAPI)
 	mux.HandleFunc("/", s.page)

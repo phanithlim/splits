@@ -11,10 +11,11 @@ import (
 )
 
 const (
-	RunCode      = 100
-	StrengthCode = 402
-	WalkCode     = 900
-	JumpRopeCode = 901
+	RunCode       = 100
+	IndoorRunCode = 101
+	StrengthCode  = 402
+	WalkCode      = 900
+	JumpRopeCode  = 901
 )
 
 // Record is one made-up activity. Day is like 2026-01-06.
@@ -133,6 +134,8 @@ func (r Record) text(number int) string {
 		name = "Strength"
 		numbers = fmt.Sprintf("Duration: %d:%02d:00 | Sets: 12", r.Minutes/60, r.Minutes%60)
 		effort = " | Avg HR: 100 bpm | Calories: 200 kcal"
+	case IndoorRunCode:
+		name = "Indoor Run"
 	case WalkCode:
 		name = "Walk"
 	case JumpRopeCode:

@@ -32,7 +32,7 @@ async function startImport() {
         <span class="figure-large"> activities saved</span>
       </p>
       <p class="text-center text-sm text-muted">
-        You can close this page, it goes on without you.
+        You can close this page. The import goes on, at the latest with the next update.
       </p>
     </template>
 
@@ -50,7 +50,7 @@ async function startImport() {
         v-if="sync.last_error !== null"
         :title="sync.last_error"
         color="warning"
-        variant="subtle"
+        variant="soft"
       />
       <p v-if="sync.import_started">
         {{ formatNumber(sync.activities) }} activities are saved. The import continues where it stopped.
@@ -62,7 +62,7 @@ async function startImport() {
           <li>fitness: VO2 max, threshold, training load, recovery and race predictions</li>
           <li>personal bests, elevation, laps and sets</li>
         </ul>
-        <p>It never saves places or maps. You can delete everything in Settings.</p>
+        <p>It saves places and maps only when you ask for them. You can delete everything in Settings.</p>
       </template>
       <UButton
         :loading="starting"

@@ -79,6 +79,12 @@ export interface ActivityDetail {
   track: Track | null
 }
 
+// My other activities on the same route, newest first.
+export interface Rivals {
+  activity: Activity
+  rivals: Activity[]
+}
+
 export interface Profile {
   birth_year: number | null
   sex: 'male' | 'female' | null
@@ -152,6 +158,8 @@ export interface SportYear {
   // The most time is first.
   sports: SportTotal[]
   months: RunMonth[]
+  // One number for each 7 days, from 1 January to the last week with sport.
+  week_hours: number[]
 }
 
 // Both days are part of it.

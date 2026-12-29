@@ -14,8 +14,12 @@ const MOST_MARKS = 9
 const MARK_STEPS = [1, 2, 5, 10, 20, 50, 100]
 
 // The map measures a line on its flat picture of the world, so this does the same.
-function onFlatMap(lng: number, lat: number): Spot {
+export function onFlatMap(lng: number, lat: number): Spot {
   return { x: lng / 360, y: -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) / (2 * Math.PI) }
+}
+
+export function fromFlatMap(spot: Spot): [lng: number, lat: number] {
+  return [spot.x * 360, Math.atan(Math.exp(-2 * Math.PI * spot.y)) * 360 / Math.PI - 90]
 }
 
 export function routePlaces(points: TrackPoint[]): RoutePlace[] {

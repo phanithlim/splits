@@ -110,6 +110,7 @@ async function signIn() {
       @submit.prevent="signIn"
     >
       <div>
+        <SplitsMark class="mb-5 size-14" />
         <h1 class="figure-hero text-highlighted">
           Splits
         </h1>

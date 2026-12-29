@@ -29,9 +29,6 @@ type Service struct {
 	now  func() time.Time
 	wake chan struct{}
 
-	// lastGitHub is used by Run only.
-	lastGitHub time.Time
-
 	// syncing is held while COROS is read or saved data is deleted.
 	syncing sync.Mutex
 
@@ -40,6 +37,8 @@ type Service struct {
 	busy     bool
 	stopSync func()
 	lastTry  time.Time
+	// lastGitHub is when the calendar was last asked for.
+	lastGitHub time.Time
 }
 
 func New(st *store.Store, client *coros.Client, gh *github.Client, zone *time.Location) *Service {

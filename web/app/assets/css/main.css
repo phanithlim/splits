@@ -4,6 +4,10 @@
 @theme static {
   --font-sans: 'Barlow', sans-serif;
   --font-display: 'Barlow Semi Condensed', sans-serif;
+  /* Only on the pictures of the studio: a receipt, a marker pen and an old game. */
+  --font-printed: 'DM Mono', monospace;
+  --font-written: 'Caveat Brush', cursive;
+  --font-pixel: 'Press Start 2P', monospace;
 
   /* The orange-red of a running track. 500 is dark enough for white text. */
   --color-track-50: #fdf4f1;
@@ -23,6 +27,24 @@
 @custom-variant tall (@media (min-height: 50rem));
 /* Small phones. */
 @custom-variant short (@media (max-height: 42rem) and (max-width: 48rem));
+/* Room for tools at the side: a large screen, or a phone held flat. */
+@custom-variant side {
+  @media (min-width: 64rem), (orientation: landscape) and (max-height: 32rem) {
+    @slot;
+  }
+}
+
+/* The browser paints this before and between pages. Without it, that is white. */
+html {
+  color-scheme: light;
+  background-color: var(--ui-bg);
+  /* A page changes at once. Fading a whole page can flash. */
+  view-transition-name: none;
+}
+
+html.dark {
+  color-scheme: dark;
+}
 
 /* One colour per kind of activity, the same on every page. */
 :root {
@@ -109,27 +131,10 @@
   view-transition-name: opened-figure;
 }
 
-@utility stays-put {
-  view-transition-name: stays-put;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 160ms;
-}
-
 ::view-transition-group(opened-figure),
 ::view-transition-group(opened-name) {
   animation-duration: 320ms;
   animation-timing-function: cubic-bezier(0.3, 1, 0.4, 1);
-}
-
-::view-transition-old(stays-put) {
-  display: none;
-}
-
-::view-transition-new(stays-put) {
-  animation: none;
 }
 
 @layer base {

@@ -69,6 +69,7 @@ func TestLoadRejectsBadValues(t *testing.T) {
 		{"PORTFOLIO_ORIGIN", "https://example.com/"},
 		{"PORTFOLIO_ORIGIN", "*"},
 		{"GITHUB_USER", "https://github.com/octocat"},
+		{"SYNC_KEY", "too-short"},
 		{"TIME_ZONE", "change-me"},
 		{"TIME_ZONE", "Local"},
 	}

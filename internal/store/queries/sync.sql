@@ -14,7 +14,8 @@ UPDATE sync_state SET last_success_at = $1, last_error = NULL;
 UPDATE sync_state SET last_error = $1;
 
 -- name: ResetSync :exec
-UPDATE sync_state SET import_started = false, import_done = false, last_success_at = NULL, last_error = NULL;
+UPDATE sync_state SET import_started = false, import_done = false, last_success_at = NULL, last_error = NULL,
+	auto_routes = false;
 
 -- name: ListImportYears :many
 SELECT * FROM import_years ORDER BY year DESC;

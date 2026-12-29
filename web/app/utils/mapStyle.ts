@@ -7,6 +7,9 @@ export const MAP_STYLES: Record<MapLook, string> = {
   dark: 'https://tiles.openfreemap.org/styles/dark'
 }
 
+// Pixels between the route and the edges, for the tools that lie on the map.
+export const MAP_ROOM = { top: 64, right: 56, bottom: 40, left: 56 }
+
 // One hue from calm to strong. On the dark map the strong end is the light one.
 export const ROUTE_COLOURS: Record<MapLook, { steps: string[], rest: string, edge: string }> = {
   light: { steps: ['#f3b09c', '#ea7d58', '#d2451e', '#97300f', '#4f1808'], rest: '#a9afb3', edge: '#ffffff' },
@@ -46,6 +49,32 @@ export function toDarkMap(style: StyleSpecification): StyleSpecification {
       delete layer.paint['fill-pattern']
     } else if (found !== undefined && layer.type === 'line') {
       layer.paint = { ...layer.paint, 'line-color': found.colour }
+    }
+  }
+  return style
+}
+
+// Only streets and water in grey, without names. The studio gives them a colour.
+const STREET_GREYS: { layer: RegExp, colour: string }[] = [
+  { layer: /^water/, colour: '#141414' },
+  { layer: /casing|subtle/, colour: '#000000' },
+  { layer: /motorway/, colour: '#8c8c8c' },
+  { layer: /major/, colour: '#6e6e6e' },
+  { layer: /highway_minor/, colour: '#383838' },
+  { layer: /highway_path|railway/, colour: '#202020' }
+]
+
+export function toStreets(style: StyleSpecification): StyleSpecification {
+  style.layers = style.layers.filter(layer => layer.type !== 'symbol')
+  for (const layer of style.layers) {
+    const found = STREET_GREYS.find(entry => entry.layer.test(layer.id))
+    const colour = found === undefined ? '#000000' : found.colour
+    if (layer.type === 'background') {
+      layer.paint = { 'background-color': colour }
+    } else if (layer.type === 'fill') {
+      layer.paint = { 'fill-color': colour }
+    } else if (layer.type === 'line') {
+      layer.paint = { ...layer.paint, 'line-color': colour, 'line-opacity': 1 }
     }
   }
   return style

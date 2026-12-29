@@ -86,7 +86,7 @@ onBeforeUnmount(stop)
       <div class="grid h-14 shrink-0 place-items-center border-t-2 border-accented">
         <UButton
           color="neutral"
-          variant="outline"
+          variant="soft"
           :icon="counting ? 'i-lucide-pause' : 'i-lucide-play'"
           @click="toggle"
         >

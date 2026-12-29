@@ -25,7 +25,7 @@ onMounted(async () => {
     v-if="sync !== undefined && connection !== undefined"
     class="flex items-center gap-2 text-sm text-muted xl:flex-col-reverse xl:gap-0.5 xl:text-center xl:text-xs"
   >
-    <p class="hidden sm:block">
+    <p class="hidden whitespace-nowrap md:block">
       <template v-if="sync.running">
         Reading<span class="xl:hidden"> from COROS</span>
       </template>

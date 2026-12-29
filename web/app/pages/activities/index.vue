@@ -84,7 +84,7 @@ onMounted(loadActivities)
       v-if="problem !== ''"
       :title="problem"
       color="error"
-      variant="subtle"
+      variant="soft"
       class="shrink-0"
     />
 
@@ -152,7 +152,7 @@ onMounted(loadActivities)
         :items-per-page="result.page_size"
         color="neutral"
         variant="ghost"
-        active-variant="outline"
+        active-variant="soft"
         :ui="{ first: 'max-[360px]:hidden', last: 'max-[360px]:hidden' }"
         class="shrink-0"
       />

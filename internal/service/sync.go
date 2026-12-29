@@ -17,6 +17,9 @@ const (
 	retryAfter  = time.Hour
 	manualEvery = 5 * time.Minute
 	staleAfter  = 12 * time.Hour
+	// A page asks again after this, so the import still shows how it grows.
+	longestWait = 2 * time.Second
+	waitStep    = 100 * time.Millisecond
 )
 
 type SyncStatus struct {
@@ -27,6 +30,9 @@ type SyncStatus struct {
 	LastSuccessAt *time.Time `json:"last_success_at"`
 	LastError     *string    `json:"last_error"`
 	Activities    int64      `json:"activities"`
+	AutoRoutes    bool       `json:"auto_routes"`
+	// MissingRoutes are still at COROS.
+	MissingRoutes int64 `json:"missing_routes"`
 }
 
 func (s *Service) SyncStatus(ctx context.Context) (SyncStatus, error) {
@@ -38,20 +44,47 @@ func (s *Service) SyncStatus(ctx context.Context) (SyncStatus, error) {
 	if err != nil {
 		return SyncStatus{}, err
 	}
+	missing, err := s.store.CountMissingRoutes(ctx, mostRouteTries)
+	if err != nil {
+		return SyncStatus{}, err
+	}
 	status := SyncStatus{
 		ImportStarted: state.ImportStarted,
 		ImportDone:    state.ImportDone,
 		LastSuccessAt: state.LastSuccessAt,
 		LastError:     state.LastError,
 		Activities:    saved,
+		AutoRoutes:    state.AutoRoutes,
+		MissingRoutes: missing,
 	}
 	if state.LastSuccessAt != nil {
 		status.Stale = s.now().Sub(*state.LastSuccessAt) > staleAfter
 	}
-	s.mu.Lock()
-	status.Running = s.busy
-	s.mu.Unlock()
+	status.Running = s.isBusy()
 	return status, nil
+}
+
+func (s *Service) isBusy() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.busy
+}
+
+// WaitForSync returns when the sync has ended, or after a short while.
+// Some servers get no processor time between requests, so the open request also keeps the sync going.
+func (s *Service) WaitForSync(ctx context.Context) {
+	step := time.NewTicker(waitStep)
+	defer step.Stop()
+	enough := time.After(longestWait)
+	for s.isBusy() {
+		select {
+		case <-ctx.Done():
+			return
+		case <-enough:
+			return
+		case <-step.C:
+		}
+	}
 }
 
 // RequestSync reads COROS in the background. The first one is the import.
@@ -98,9 +131,7 @@ func (s *Service) Run(ctx context.Context) {
 	asked := false
 	for {
 		if asked || s.due(ctx) {
-			if err := s.Sync(ctx); err != nil {
-				slog.Error("sync COROS", "error", err)
-			}
+			s.syncAndLog(ctx)
 		}
 		s.keepGitHubFresh(ctx)
 		select {
@@ -112,6 +143,31 @@ func (s *Service) Run(ctx context.Context) {
 			asked = false
 		}
 	}
+}
+
+// RunWhenAsked is for a server that sleeps. A timer outside calls SyncNow instead.
+func (s *Service) RunWhenAsked(ctx context.Context) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-s.wake:
+			s.syncAndLog(ctx)
+		}
+	}
+}
+
+func (s *Service) syncAndLog(ctx context.Context) {
+	if err := s.Sync(ctx); err != nil {
+		slog.Error("sync COROS", "error", err)
+	}
+}
+
+// SyncNow returns when everything is saved, so the server may sleep again.
+func (s *Service) SyncNow(ctx context.Context) error {
+	err := s.Sync(ctx)
+	s.keepGitHubFresh(ctx)
+	return err
 }
 
 func (s *Service) due(ctx context.Context) bool {
@@ -176,7 +232,7 @@ func syncProblem(err error) string {
 	if errors.Is(err, coros.ErrLayout) {
 		return "COROS changed how it writes its answers, so Splits could not read the new ones."
 	}
-	return "COROS did not answer as expected. Splits tries again in about an hour."
+	return "COROS did not answer as expected. Splits tries again later."
 }
 
 // Disconnect stops a running sync first, so nothing is saved after deleting.

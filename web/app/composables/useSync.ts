@@ -6,9 +6,10 @@ export interface SyncStatus {
   last_success_at: string | null
   last_error: string | null
   activities: number
+  auto_routes: boolean
+  // Those still at COROS.
+  missing_routes: number
 }
-
-const POLL_MS = 1500
 
 export function useSync() {
   const sync = useState<SyncStatus | undefined>('sync', () => undefined)
@@ -18,7 +19,8 @@ export function useSync() {
     sync.value = await callApi<SyncStatus>('GET', '/api/v1/sync')
   }
 
-  // The server syncs in the background, so ask until it has finished.
+  // The server syncs in the background, so ask until it has finished. It holds each answer for two seconds,
+  // because a server that sleeps between requests works only while one is open.
   async function watchSync() {
     if (watching.value) {
       return
@@ -27,8 +29,7 @@ export function useSync() {
     try {
       await loadSync()
       while (sync.value !== undefined && sync.value.running) {
-        await new Promise(resolve => setTimeout(resolve, POLL_MS))
-        await loadSync()
+        sync.value = await callApi<SyncStatus>('GET', '/api/v1/sync?wait=true')
       }
     } finally {
       watching.value = false
@@ -40,5 +41,5 @@ export function useSync() {
     await watchSync()
   }
 
-  return { sync, watchSync, startSync }
+  return { sync, loadSync, watchSync, startSync }
 }

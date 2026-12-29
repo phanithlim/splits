@@ -109,7 +109,8 @@ export function sceneOf(activity: Activity, metrics: Metric[]): Scene {
   return ''
 }
 
-// Without its own drawing and with a distance, it was outside.
+// With a distance and not inside, the watch knew where I was.
 export function canHaveRoute(activity: Activity, metrics: Metric[]): boolean {
-  return sceneOf(activity, metrics) === '' && activity.distance_m !== null
+  const isInside = activity.sport.toLowerCase().includes('indoor')
+  return !isInside && sceneOf(activity, metrics) === '' && activity.distance_m !== null
 }

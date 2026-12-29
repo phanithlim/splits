@@ -86,3 +86,22 @@ INSERT INTO activity_tracks (activity_id, track, fetched_at) VALUES ($1, $2, $3)
 ON CONFLICT (activity_id) DO UPDATE SET
 	track      = excluded.track,
 	fetched_at = excluded.fetched_at;
+
+-- name: ListActivitiesByID :many
+SELECT * FROM activities WHERE id = ANY(sqlc.arg(ids)::text[]) ORDER BY started_at DESC, id;
+
+-- name: ListTrackIDs :many
+SELECT activity_id FROM activity_tracks WHERE activity_id = ANY(sqlc.arg(ids)::text[]);
+
+-- name: ListRoutes :many
+-- About 300 places of each downloaded track, enough for a small drawing.
+SELECT activity_id,
+	(point->>'lat')::double precision AS lat,
+	(point->>'lng')::double precision AS lng
+FROM activity_tracks
+CROSS JOIN LATERAL jsonb_array_elements(track->'points') WITH ORDINALITY AS points (point, place)
+WHERE activity_id = ANY(sqlc.arg(ids)::text[])
+	AND point->>'lat' IS NOT NULL
+	AND point->>'lng' IS NOT NULL
+	AND (place - 1) % greatest(1, jsonb_array_length(track->'points') / 300) = 0
+ORDER BY activity_id, place;

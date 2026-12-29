@@ -78,7 +78,13 @@ func (s *Service) readCoros(ctx context.Context, state db.SyncState) error {
 	if err != nil {
 		return err
 	}
-	return s.readClimbs(ctx)
+	if err := s.readClimbs(ctx); err != nil {
+		return err
+	}
+	if !state.AutoRoutes {
+		return nil
+	}
+	return s.readNewRoutes(ctx)
 }
 
 // readClimbs also saves the laps, so those pages open without COROS.

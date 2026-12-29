@@ -59,10 +59,7 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusTooManyRequests, "too_many_tries", "Too many wrong passwords. Wait a minute.")
 		return
 	}
-	// Hashing first makes both sides the same length to compare.
-	given := sha256.Sum256([]byte(request.Password))
-	right := sha256.Sum256([]byte(s.cfg.AdminPassword))
-	if subtle.ConstantTimeCompare(given[:], right[:]) != 1 {
+	if !isSameSecret(request.Password, s.cfg.AdminPassword) {
 		s.wrongs.add()
 		slog.Warn("wrong password")
 		writeError(w, http.StatusUnauthorized, "wrong_password", "Wrong password.")
@@ -85,6 +82,13 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) {
 	}
 	http.SetCookie(w, s.cookie(token, int(sessionLifetime.Seconds())))
 	w.WriteHeader(http.StatusNoContent)
+}
+
+// isSameSecret hashes first, so both sides have the same length to compare.
+func isSameSecret(given, right string) bool {
+	givenHash := sha256.Sum256([]byte(given))
+	rightHash := sha256.Sum256([]byte(right))
+	return subtle.ConstantTimeCompare(givenHash[:], rightHash[:]) == 1
 }
 
 func (s *server) logout(w http.ResponseWriter, r *http.Request, session string) {

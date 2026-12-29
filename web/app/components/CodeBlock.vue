@@ -51,9 +51,9 @@ async function copy() {
 </script>
 
 <template>
-  <div class="relative min-h-0 rounded-md bg-muted ring-1 ring-default">
+  <div class="relative flex min-h-0 flex-col rounded-md bg-muted">
     <pre
-      class="h-full overflow-auto p-3 pr-12 font-mono text-xs leading-relaxed"
+      class="min-h-0 flex-1 overflow-auto p-3 pr-12 font-mono text-xs leading-relaxed"
       tabindex="0"
     ><code><span
       v-for="(part, index) in parts"

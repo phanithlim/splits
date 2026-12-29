@@ -80,7 +80,7 @@ onMounted(async () => {
       v-if="problem !== ''"
       :title="problem"
       color="error"
-      variant="subtle"
+      variant="soft"
       class="shrink-0"
     />
 
@@ -158,7 +158,7 @@ onMounted(async () => {
       <div class="relative flex shrink-0 gap-1 rounded-lg bg-elevated p-1 lg:hidden">
         <ActiveMark
           :choice="panel"
-          class="bg-default shadow-xs"
+          class="bg-default"
         />
         <button
           v-for="(name, index) in PANELS"

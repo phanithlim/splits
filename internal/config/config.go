@@ -16,6 +16,7 @@ const (
 	examplePassword   = "change-me"
 	minPasswordLength = 12
 	tokenKeyBytes     = 32
+	minSyncKeyLength  = 32
 )
 
 var gitHubName = regexp.MustCompile(`^[A-Za-z0-9-]{1,39}$`)
@@ -37,6 +38,8 @@ type Config struct {
 	PortfolioOrigin string
 	// GitHubUser is empty when the portfolio shows no GitHub calendar.
 	GitHubUser string
+	// SyncKey is empty when Splits reads COROS by its own clock. With a key, only a timer outside starts it.
+	SyncKey string
 	// TimeZone decides when a day starts and which start times are shown.
 	TimeZone *time.Location
 }
@@ -50,6 +53,7 @@ func Load(getenv func(string) string) (Config, error) {
 		CorosURL:        getenv("COROS_MCP_URL"),
 		PortfolioOrigin: getenv("PORTFOLIO_ORIGIN"),
 		GitHubUser:      getenv("GITHUB_USER"),
+		SyncKey:         getenv("SYNC_KEY"),
 	}
 	if cfg.DatabaseURL == "" {
 		return Config{}, fmt.Errorf("DATABASE_URL is missing")
@@ -82,6 +86,9 @@ func Load(getenv func(string) string) (Config, error) {
 		}
 	}
 
+	if cfg.SyncKey != "" && len(cfg.SyncKey) < minSyncKeyLength {
+		return Config{}, fmt.Errorf("SYNC_KEY needs at least %d characters: make one with openssl rand -hex 32", minSyncKeyLength)
+	}
 	if cfg.GitHubUser != "" && !gitHubName.MatchString(cfg.GitHubUser) {
 		return Config{}, fmt.Errorf("GITHUB_USER must be only the name, like octocat")
 	}

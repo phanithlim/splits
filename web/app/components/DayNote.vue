@@ -7,7 +7,7 @@ defineProps<{
 </script>
 
 <template>
-  <div class="pointer-events-none absolute z-10 rounded-md bg-elevated px-3 py-2 text-center whitespace-nowrap shadow-lg ring ring-accented">
+  <div class="pointer-events-none absolute z-10 rounded-md bg-elevated px-3 py-2 text-center whitespace-nowrap">
     <span class="block text-xs text-muted">{{ formatDate(date, { weekday: 'short', day: 'numeric', month: 'short' }) }}</span>
     <span
       v-for="activity in activities"

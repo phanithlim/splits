@@ -1,6 +1,12 @@
+<div align="center">
+
+<img src="web/public/favicon.svg" width="80" alt="">
+
 # Splits
 
 My COROS training, on my own server. It only reads, it never changes anything.
+
+</div>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.webp">
@@ -19,7 +25,25 @@ My COROS training, on my own server. It only reads, it never changes anything.
 |---|---|---|
 | ![Indoor run on a treadmill](docs/screenshots/treadmill.webp) | ![Jump rope](docs/screenshots/rope.webp) | ![Floor climb as a tower](docs/screenshots/tower.webp) |
 
-![Overview, a run and the year on a phone](docs/screenshots/phone.webp)
+## Race my past self
+
+Two runs on the same route start together. Who leads, and by how much?
+
+![Two runs of one person racing on the map, with the seconds between them](docs/screenshots/race.webp)
+
+## Studio
+
+Turn a run, a walk, a ride, a month or a year into a picture or a video.
+
+![Four Studio videos: Flyover, Arcade, Treasure map and 3D](docs/screenshots/studio.webp)
+
+| Choose | Design |
+|---|---|
+| ![Choosing runs in the Studio](docs/screenshots/picker.webp) | ![The Studio editor with its templates](docs/screenshots/editor.webp) |
+
+## On a phone
+
+![Overview, a run and the Studio on a phone](docs/screenshots/phone.webp)
 
 The pictures show made-up data.
 
@@ -39,7 +63,7 @@ mise run start
 
 Open http://127.0.0.1:8080, sign in, and connect COROS in Settings.
 
-Settings, public API, commands and safety are in the [guide](docs/guide.md).
+The settings, the Studio, the public API and safety are in the [guide](docs/guide.md).
 
 ## License
 

@@ -82,7 +82,11 @@ func serve(ctx context.Context, cfg config.Config, svc *service.Service, handler
 	var background sync.WaitGroup
 	syncCtx, stopSync := context.WithCancel(ctx)
 	background.Go(func() {
-		svc.Run(syncCtx)
+		if cfg.SyncKey == "" {
+			svc.Run(syncCtx)
+		} else {
+			svc.RunWhenAsked(syncCtx)
+		}
 	})
 	defer background.Wait()
 	defer stopSync()

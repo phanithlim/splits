@@ -25,10 +25,18 @@ type GitHubYear struct {
 
 // keepGitHubFresh does nothing until the last reading is a few hours old.
 func (s *Service) keepGitHubFresh(ctx context.Context) {
-	if s.github == nil || s.now().Sub(s.lastGitHub) < syncEvery {
+	if s.github == nil {
 		return
 	}
-	s.lastGitHub = s.now()
+	s.mu.Lock()
+	isFresh := s.now().Sub(s.lastGitHub) < syncEvery
+	if !isFresh {
+		s.lastGitHub = s.now()
+	}
+	s.mu.Unlock()
+	if isFresh {
+		return
+	}
 	if err := s.readGitHub(ctx); err != nil {
 		// The saved calendar stays, and the next reading is in a few hours.
 		slog.Error("read GitHub", "error", err)

@@ -25,6 +25,9 @@ const (
 // COROS has no read-only login, so this list is what blocks writes.
 var readTools = []string{toolRecords, toolSummary, toolLaps, toolFitness, toolBests, toolFile}
 
+// ErrRefused means COROS answered, but did not want to do it.
+var ErrRefused = errors.New("COROS refused")
+
 // callTool returns the text of an answer.
 func (c *Client) callTool(ctx context.Context, name string, args map[string]any) (string, error) {
 	result, err := c.call(ctx, name, args)
@@ -49,7 +52,7 @@ func (c *Client) call(ctx context.Context, name string, args map[string]any) (*m
 		return nil, fmt.Errorf("COROS %s: %w", name, err)
 	}
 	if result.IsError {
-		return nil, fmt.Errorf("COROS %s failed: %s", name, textOf(result))
+		return nil, fmt.Errorf("%w %s: %s", ErrRefused, name, textOf(result))
 	}
 	return result, nil
 }

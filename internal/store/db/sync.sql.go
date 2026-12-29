@@ -29,7 +29,7 @@ func (q *Queries) FinishImport(ctx context.Context) error {
 }
 
 const getSyncState = `-- name: GetSyncState :one
-SELECT id, import_started, import_done, last_success_at, last_error FROM sync_state
+SELECT id, import_started, import_done, last_success_at, last_error, auto_routes FROM sync_state
 `
 
 func (q *Queries) GetSyncState(ctx context.Context) (SyncState, error) {
@@ -41,6 +41,7 @@ func (q *Queries) GetSyncState(ctx context.Context) (SyncState, error) {
 		&i.ImportDone,
 		&i.LastSuccessAt,
 		&i.LastError,
+		&i.AutoRoutes,
 	)
 	return i, err
 }
@@ -70,7 +71,8 @@ func (q *Queries) ListImportYears(ctx context.Context) ([]ImportYear, error) {
 }
 
 const resetSync = `-- name: ResetSync :exec
-UPDATE sync_state SET import_started = false, import_done = false, last_success_at = NULL, last_error = NULL
+UPDATE sync_state SET import_started = false, import_done = false, last_success_at = NULL, last_error = NULL,
+	auto_routes = false
 `
 
 func (q *Queries) ResetSync(ctx context.Context) error {

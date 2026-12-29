@@ -256,6 +256,108 @@ func (q *Queries) ListActivities(ctx context.Context, arg ListActivitiesParams) 
 	return items, nil
 }
 
+const listActivitiesByID = `-- name: ListActivitiesByID :many
+SELECT id, sport_code, sport, kind, local_date, started_at, duration_s, distance_m, pace_s_per_km, speed_kmh, sets, avg_hr, calories FROM activities WHERE id = ANY($1::text[]) ORDER BY started_at DESC, id
+`
+
+func (q *Queries) ListActivitiesByID(ctx context.Context, ids []string) ([]Activity, error) {
+	rows, err := q.db.Query(ctx, listActivitiesByID, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Activity{}
+	for rows.Next() {
+		var i Activity
+		if err := rows.Scan(
+			&i.ID,
+			&i.SportCode,
+			&i.Sport,
+			&i.Kind,
+			&i.LocalDate,
+			&i.StartedAt,
+			&i.DurationS,
+			&i.DistanceM,
+			&i.PaceSPerKm,
+			&i.SpeedKmh,
+			&i.Sets,
+			&i.AvgHR,
+			&i.Calories,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listRoutes = `-- name: ListRoutes :many
+SELECT activity_id,
+	(point->>'lat')::double precision AS lat,
+	(point->>'lng')::double precision AS lng
+FROM activity_tracks
+CROSS JOIN LATERAL jsonb_array_elements(track->'points') WITH ORDINALITY AS points (point, place)
+WHERE activity_id = ANY($1::text[])
+	AND point->>'lat' IS NOT NULL
+	AND point->>'lng' IS NOT NULL
+	AND (place - 1) % greatest(1, jsonb_array_length(track->'points') / 300) = 0
+ORDER BY activity_id, place
+`
+
+type ListRoutesRow struct {
+	ActivityID string
+	Lat        float64
+	Lng        float64
+}
+
+// About 300 places of each downloaded track, enough for a small drawing.
+func (q *Queries) ListRoutes(ctx context.Context, ids []string) ([]ListRoutesRow, error) {
+	rows, err := q.db.Query(ctx, listRoutes, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListRoutesRow{}
+	for rows.Next() {
+		var i ListRoutesRow
+		if err := rows.Scan(&i.ActivityID, &i.Lat, &i.Lng); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listTrackIDs = `-- name: ListTrackIDs :many
+SELECT activity_id FROM activity_tracks WHERE activity_id = ANY($1::text[])
+`
+
+func (q *Queries) ListTrackIDs(ctx context.Context, ids []string) ([]string, error) {
+	rows, err := q.db.Query(ctx, listTrackIDs, ids)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var activity_id string
+		if err := rows.Scan(&activity_id); err != nil {
+			return nil, err
+		}
+		items = append(items, activity_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const runTotals = `-- name: RunTotals :one
 SELECT count(*) AS runs,
 	coalesce(sum(distance_m), 0)::bigint AS all_m,

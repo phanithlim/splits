@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 
 	"github.com/phanithlim/splits/internal/coros"
 	"github.com/phanithlim/splits/internal/service"
@@ -38,6 +39,25 @@ func (s *server) getYearReview(w http.ResponseWriter, r *http.Request, _ string)
 		return
 	}
 	writeJSON(w, review)
+}
+
+// getRecap has routes in it, so like all training data it needs a login.
+func (s *server) getRecap(w http.ResponseWriter, r *http.Request, _ string) {
+	query := r.URL.Query()
+	filter := service.RecapFilter{From: query.Get("from"), Until: query.Get("until")}
+	if query.Has("ids") {
+		filter.IDs = strings.Split(query.Get("ids"), ",")
+	}
+	recap, err := s.service.Recap(r.Context(), filter)
+	if errors.Is(err, service.ErrBadFilter) {
+		writeError(w, http.StatusBadRequest, "bad_request", err.Error())
+		return
+	}
+	if err != nil {
+		writeInternal(w, "read recap", err)
+		return
+	}
+	writeJSON(w, recap)
 }
 
 func (s *server) listActivities(w http.ResponseWriter, r *http.Request, _ string) {
@@ -117,6 +137,19 @@ func (s *server) readTrack(w http.ResponseWriter, r *http.Request, _ string) {
 	writeJSON(w, track)
 }
 
+func (s *server) getRivals(w http.ResponseWriter, r *http.Request, _ string) {
+	rivals, err := s.service.Rivals(r.Context(), r.PathValue("id"))
+	if errors.Is(err, service.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "not_found", err.Error())
+		return
+	}
+	if err != nil {
+		writeInternal(w, "read rivals", err)
+		return
+	}
+	writeJSON(w, rivals)
+}
+
 func (s *server) getProfile(w http.ResponseWriter, r *http.Request, _ string) {
 	profile, err := s.service.Profile(r.Context())
 	if err != nil {
@@ -142,37 +175,6 @@ func (s *server) saveProfile(w http.ResponseWriter, r *http.Request, _ string) {
 		return
 	}
 	writeJSON(w, profile)
-}
-
-func (s *server) getSync(w http.ResponseWriter, r *http.Request, _ string) {
-	status, err := s.service.SyncStatus(r.Context())
-	if err != nil {
-		writeInternal(w, "read sync status", err)
-		return
-	}
-	writeJSON(w, status)
-}
-
-// startSync answers at once. The page then asks getSync until it is done.
-func (s *server) startSync(w http.ResponseWriter, r *http.Request, _ string) {
-	err := s.service.RequestSync(r.Context())
-	if errors.Is(err, service.ErrTooSoon) {
-		writeError(w, http.StatusTooManyRequests, "too_soon", err.Error())
-		return
-	}
-	if errors.Is(err, coros.ErrNotConnected) {
-		writeError(w, http.StatusConflict, "not_connected", err.Error())
-		return
-	}
-	if errors.Is(err, coros.ErrReconnectNeeded) {
-		writeError(w, http.StatusConflict, "reconnect_needed", err.Error())
-		return
-	}
-	if err != nil {
-		writeInternal(w, "start sync", err)
-		return
-	}
-	w.WriteHeader(http.StatusAccepted)
 }
 
 // publicStats is the only training data served without a login.

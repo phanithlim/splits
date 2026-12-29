@@ -38,6 +38,13 @@ const metrics = computed<Metric[]>(() => {
   ]
 })
 const groups = computed(() => groupMetrics(metrics.value))
+// Two runs can be compared only by their place on the map.
+const hasPlaces = computed(() => {
+  if (view.value === undefined || view.value.track === null) {
+    return false
+  }
+  return view.value.track.points.some(point => point.lat !== null)
+})
 const isLoading = computed(() => view.value === undefined && problem.value === '')
 
 useHead({
@@ -67,18 +74,37 @@ onMounted(async () => {
       >
         All activities
       </UButton>
-      <SharePicture
+      <div
         v-if="view !== undefined"
-        v-model="view.track"
-        :view="view"
-      />
+        class="flex gap-2"
+      >
+        <UButton
+          v-if="hasPlaces"
+          :to="`/activities/race/${view.activity.id}`"
+          size="sm"
+          color="neutral"
+          variant="soft"
+          icon="i-lucide-flag"
+        >
+          <span>Race<span class="max-sm:hidden"> my past self</span></span>
+        </UButton>
+        <UButton
+          :to="`/studio/activity/${view.activity.id}`"
+          size="sm"
+          color="neutral"
+          variant="soft"
+          icon="i-lucide-images"
+        >
+          <span><span class="max-sm:hidden">Open in </span>Studio</span>
+        </UButton>
+      </div>
     </div>
 
     <UAlert
       v-if="problem !== ''"
       :title="problem"
       color="error"
-      variant="subtle"
+      variant="soft"
     />
     <LoadingLane
       v-else-if="activity === undefined"
@@ -154,7 +180,7 @@ onMounted(async () => {
             v-if="view.problem !== null"
             :title="view.problem"
             color="warning"
-            variant="subtle"
+            variant="soft"
           />
           <MetricList
             :metrics="[...groups.effort, ...groups.movement]"

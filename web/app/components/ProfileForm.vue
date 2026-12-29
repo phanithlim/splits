@@ -1,14 +1,10 @@
 <script setup lang="ts">
 const SEXES = [
-  { label: 'Male', value: 'male' },
-  { label: 'Female', value: 'female' }
-]
+  { name: 'Male', value: 'male' },
+  { name: 'Female', value: 'female' }
+] as const
 const OLDEST = 1900
 const thisYear = new Date().getFullYear()
-
-const emit = defineEmits<{
-  choose: [sex: Profile['sex']]
-}>()
 
 const { profile, loadProfile, saveProfile } = useProfile()
 const toast = useToast()
@@ -31,8 +27,6 @@ function fillForm() {
     sex.value = profile.value.sex === null ? undefined : profile.value.sex
   }
 }
-
-watch(sex, chosen => emit('choose', chosen === undefined ? null : chosen))
 
 async function save(next: Profile, title: string) {
   saving.value = true
@@ -64,12 +58,15 @@ onMounted(async () => {
 </script>
 
 <template>
-  <form
-    class="space-y-3"
-    @submit.prevent="submit"
-  >
-    <div class="flex flex-wrap items-end gap-x-6 gap-y-4">
-      <UFormField label="Year of birth">
+  <form @submit.prevent="submit">
+    <SettingsRow
+      icon="i-lucide-cake"
+      title="Year of birth"
+    >
+      <template #about>
+        <p>Rates your VO2 max. It never leaves Splits.</p>
+      </template>
+      <div class="flex flex-wrap items-center gap-4">
         <UInputNumber
           v-model="birthYear"
           :min="OLDEST"
@@ -78,19 +75,46 @@ onMounted(async () => {
           :increment="false"
           :decrement="false"
           placeholder="1998"
-          class="w-24"
+          aria-label="Year of birth"
+          size="lg"
+          class="w-28"
         />
-      </UFormField>
-      <URadioGroup
-        v-model="sex"
-        legend="Sex"
-        :items="SEXES"
-        orientation="horizontal"
-        variant="table"
-        indicator="hidden"
-        :ui="{ legend: 'mb-1 text-sm', item: 'px-3 py-1.5 text-sm' }"
-      />
-      <div class="flex gap-2">
+        <p
+          v-if="age !== null"
+          class="text-muted"
+        >
+          {{ age < 20 || age > 79 ? 'The VO2 max ratings exist only for ages 20 to 79.' : `Rated as age ${age}.` }}
+        </p>
+      </div>
+    </SettingsRow>
+
+    <SettingsRow
+      icon="i-lucide-person-standing"
+      title="Sex"
+    >
+      <template #about>
+        <p>Rates your VO2 max, and chooses the body that shows your trained muscles.</p>
+      </template>
+      <div
+        role="group"
+        aria-label="Sex"
+        class="grid max-w-md grid-cols-2 gap-3"
+      >
+        <PictureChoice
+          v-for="entry in SEXES"
+          :key="entry.value"
+          :name="entry.name"
+          :is-chosen="sex === entry.value"
+          @choose="sex = entry.value"
+        >
+          <BodyShape
+            :sex="entry.value"
+            class="h-52 w-full short:h-40 tall:h-72"
+            :class="sex === entry.value ? 'text-primary' : 'text-(--ui-bg-accented)'"
+          />
+        </PictureChoice>
+      </div>
+      <div class="mt-5 flex gap-2">
         <UButton
           type="submit"
           :loading="saving"
@@ -101,19 +125,13 @@ onMounted(async () => {
         <UButton
           v-if="isSaved"
           color="neutral"
-          variant="ghost"
+          variant="soft"
           :disabled="saving"
           @click="save({ birth_year: null, sex: null }, 'Deleted')"
         >
           Delete
         </UButton>
       </div>
-    </div>
-    <p
-      v-if="age !== null"
-      class="text-sm text-muted"
-    >
-      {{ age < 20 || age > 79 ? 'The VO2 max ratings exist only for ages 20 to 79.' : `Rated as age ${age}.` }}
-    </p>
+    </SettingsRow>
   </form>
 </template>

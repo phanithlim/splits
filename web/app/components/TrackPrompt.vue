@@ -11,6 +11,10 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{ read: [] }>()
+
+const { sync } = useSync()
+// Only for those who have not found the switch.
+const canAllow = computed(() => sync.value !== undefined && !sync.value.auto_routes)
 </script>
 
 <template>
@@ -51,13 +55,18 @@ const emit = defineEmits<{ read: [] }>()
         Splits downloads the file from COROS once and keeps it. COROS allows a limited number per day.
         <template v-if="hasRoute">
           The map comes from OpenFreeMap. It sees which area you look at, but not your route.
+          <NuxtLink
+            v-if="canAllow"
+            to="/settings"
+            class="underline underline-offset-2 hover:text-default"
+          >Get new routes by itself</NuxtLink>
         </template>
       </p>
       <UAlert
         v-if="problem !== ''"
         :title="problem"
         color="warning"
-        variant="subtle"
+        variant="soft"
       />
     </div>
   </div>

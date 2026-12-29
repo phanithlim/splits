@@ -3,6 +3,7 @@ const LINKS = [
   { label: 'Overview', to: '/', icon: 'i-lucide-gauge' },
   { label: 'Activities', to: '/activities', icon: 'i-lucide-list' },
   { label: 'Year review', to: '/year', icon: 'i-lucide-medal' },
+  { label: 'Studio', to: '/studio', icon: 'i-lucide-images' },
   { label: 'Settings', to: '/settings', icon: 'i-lucide-settings' }
 ]
 
@@ -17,16 +18,20 @@ function isActive(to: string): boolean {
 <template>
   <div class="flex h-dvh flex-col xl:flex-row">
     <!-- A bar on top, and a rail at the side where the screen is wide enough. It is the same on every page. -->
-    <header class="stays-put flex h-12 shrink-0 items-center gap-1 border-b border-default px-4 sm:gap-6 sm:px-6 lg:px-8 xl:h-full xl:w-22 xl:flex-col xl:items-stretch xl:gap-5 xl:border-r xl:border-b-0 xl:px-2 xl:py-4">
+    <header
+      class="flex h-14 shrink-0 items-center gap-1 border-b border-default px-2 sm:h-12 sm:gap-6 sm:px-6 lg:px-8 xl:h-full xl:w-22 xl:flex-col xl:items-stretch xl:gap-5 xl:border-r xl:border-b-0 xl:px-2 xl:py-4"
+      :class="{ 'max-xl:hidden': route.meta.fills === true }"
+    >
       <NuxtLink
         to="/"
-        class="rounded-sm font-display text-lg font-semibold text-highlighted focus-visible:outline-2 focus-visible:outline-primary max-[440px]:hidden xl:text-center"
+        class="flex items-center gap-2 rounded-md font-display text-lg/tight font-semibold text-highlighted focus-visible:outline-2 focus-visible:outline-primary max-[440px]:hidden xl:flex-col xl:gap-1.5"
       >
+        <SplitsMark class="size-6 xl:size-9" />
         Splits
       </NuxtLink>
       <nav
         aria-label="Main"
-        class="relative flex flex-1 xl:flex-col xl:gap-1"
+        class="relative flex flex-1 max-sm:justify-between xl:flex-col xl:gap-1"
       >
         <ActiveMark
           :choice="route.path"
@@ -36,13 +41,13 @@ function isActive(to: string): boolean {
           v-for="link in LINKS"
           :key="link.to"
           :to="link.to"
-          class="relative flex items-center rounded-md px-1 py-1.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-primary sm:px-2.5 xl:flex-col xl:gap-1 xl:px-0 xl:py-2.5 xl:text-xs"
+          class="relative flex flex-col items-center rounded-md px-1 py-1.5 text-[0.6875rem]/4 font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-primary sm:flex-row sm:px-2.5 sm:text-sm xl:flex-col xl:gap-1 xl:px-0 xl:py-2.5 xl:text-xs"
           :class="isActive(link.to) ? 'text-primary' : 'text-muted hover:text-default xl:hover:bg-elevated'"
           :aria-current="isActive(link.to) ? 'page' : undefined"
         >
           <UIcon
             :name="link.icon"
-            class="hidden size-6 shrink-0 xl:block"
+            class="size-5 shrink-0 sm:hidden xl:block xl:size-6"
           />
           {{ link.label }}
         </NuxtLink>
@@ -54,7 +59,12 @@ function isActive(to: string): boolean {
     </header>
     <!-- The page itself never scrolls. Long lists scroll in their own panel. -->
     <main class="min-h-0 min-w-0 flex-1 overflow-y-auto">
-      <UContainer class="h-full py-4">
+      <!-- An editor needs all the room it can get. -->
+      <slot v-if="route.meta.fills === true" />
+      <UContainer
+        v-else
+        class="h-full py-4"
+      >
         <slot />
       </UContainer>
     </main>

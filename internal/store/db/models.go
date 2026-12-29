@@ -88,6 +88,12 @@ type Profile struct {
 	Sex       string
 }
 
+type RouteTry struct {
+	ActivityID string
+	Tries      int32
+	TriedAt    time.Time
+}
+
 type Session struct {
 	TokenHash []byte
 	ExpiresAt time.Time
@@ -99,4 +105,5 @@ type SyncState struct {
 	ImportDone    bool
 	LastSuccessAt *time.Time
 	LastError     *string
+	AutoRoutes    bool
 }

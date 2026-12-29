@@ -28,7 +28,7 @@ const text = computed(() => {
     v-if="text !== ''"
     :title="text"
     color="warning"
-    variant="subtle"
+    variant="soft"
     icon="i-lucide-triangle-alert"
   />
 </template>

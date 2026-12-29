@@ -41,8 +41,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6 lg:h-full">
-    <header class="flex shrink-0 flex-wrap items-center gap-x-10 gap-y-3">
+  <div class="mx-auto flex w-full max-w-5xl flex-col gap-8 lg:h-full lg:pt-6 tall:lg:gap-12 tall:lg:pt-10">
+    <!-- One column in the middle of the page, the same for every tab. -->
+    <header class="flex shrink-0 flex-wrap items-center justify-between gap-x-10 gap-y-3">
       <h1>Settings</h1>
       <nav
         aria-label="Settings"
@@ -69,10 +70,7 @@ onMounted(async () => {
       </nav>
     </header>
 
-    <AboutMe
-      v-if="tab === 'you'"
-      class="lg:flex-1"
-    />
+    <ProfileForm v-if="tab === 'you'" />
     <ApiGuide
       v-else-if="tab === 'api'"
       class="lg:flex-1"
@@ -80,13 +78,13 @@ onMounted(async () => {
     <BrowserSettings v-else-if="tab === 'browser'" />
     <div
       v-else
-      class="space-y-6 lg:flex lg:flex-1 lg:flex-col lg:justify-center lg:space-y-10 lg:pb-24"
+      class="space-y-8"
     >
       <UAlert
         v-if="result !== undefined"
         :title="result.title"
         :color="result.color"
-        variant="subtle"
+        variant="soft"
       >
         <template
           v-if="route.query.result === 'connected' && sync !== undefined && !sync.import_started"
@@ -98,7 +96,7 @@ onMounted(async () => {
           >Overview page</NuxtLink>.
         </template>
       </UAlert>
-      <!-- Without a connection, the drawing below already says what to do. -->
+      <!-- Without a connection, the rows below already say what to do. -->
       <SyncNotice v-if="isConnected && sync !== undefined && sync.import_started" />
       <DataFlow />
     </div>
